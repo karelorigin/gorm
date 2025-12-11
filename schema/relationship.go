@@ -80,9 +80,12 @@ func (schema *Schema) parseRelation(field *Field) *Relationship {
 		return nil
 	}
 
+	// TODO: This may belong in the else branch below instead.
 	if hasPolymorphicRelation(field.TagSettings) {
 		schema.buildPolymorphicRelation(relation, field)
-	} else if many2many := field.TagSettings["MANY2MANY"]; many2many != "" {
+	}
+
+	if many2many := field.TagSettings["MANY2MANY"]; many2many != "" {
 		schema.buildMany2ManyRelation(relation, field, many2many)
 	} else if belongsTo := field.TagSettings["BELONGSTO"]; belongsTo != "" {
 		schema.guessRelation(relation, field, guessBelongs)
@@ -236,12 +239,16 @@ func (schema *Schema) buildPolymorphicRelation(relation *Relationship, field *Fi
 		})
 
 		primaryKeyField := schema.PrioritizedPrimaryField
-		if len(relation.foreignKeys) > 0 {
-			if primaryKeyField = schema.LookUpField(relation.foreignKeys[0]); primaryKeyField == nil || len(relation.foreignKeys) > 1 {
-				schema.err = fmt.Errorf("invalid polymorphic foreign keys %+v for %v on field %s", relation.foreignKeys,
-					schema, field.Name)
+
+		// TODO: TEST
+		/*
+			if len(relation.foreignKeys) > 0 {
+				if primaryKeyField = schema.LookUpField(relation.foreignKeys[0]); primaryKeyField == nil || len(relation.foreignKeys) > 1 {
+					schema.err = fmt.Errorf("invalid polymorphic foreign keys %+v for %v on field %s", relation.foreignKeys,
+						schema, field.Name)
+				}
 			}
-		}
+		*/
 
 		if primaryKeyField == nil {
 			schema.err = fmt.Errorf("invalid polymorphic type %v for %v on field %s, missing primaryKey field",
